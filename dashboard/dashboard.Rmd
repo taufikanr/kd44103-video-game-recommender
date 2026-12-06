@@ -161,4 +161,4 @@ for (d in demo) {
 
 ## 6. Reproducibility
 
-Every number on this page is read from `outputs/tables/`, written by the pipeline (`./run_pipeline.sh`). Metric code was cross-checked against Spark MLlib's `RankingEvaluator` for the implicit ALS model: precision@10 `r sprintf("%.4f", ms$spark_ranking_evaluator_check$precisionAtK)`, NDCG@10 `r sprintf("%.4f", ms$spark_ranking_evaluator_check$ndcgAtK)`.
+Code: <https://github.com/taufikanr/kd44103-video-game-recommender>. Every number on this page is read from `outputs/tables/`, written by the pipeline (`./run_pipeline.sh`). Metric code was cross-checked against Spark MLlib's `RankingEvaluator` for the implicit ALS model: precision@10 `r sprintf("%.4f", ms$spark_ranking_evaluator_check$precisionAtK)`, NDCG@10 `r sprintf("%.4f", ms$spark_ranking_evaluator_check$ndcgAtK)`.

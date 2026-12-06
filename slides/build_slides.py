@@ -311,7 +311,7 @@ rect(s, 0, 0, W, H, INK)
 text(s, Inches(0.8), Inches(2.3), Inches(11.5), Inches(1.4), "Thank you. Questions?", 48, True, RGBColor(0xFF, 0xFF, 0xFF))
 text(s, Inches(0.8), Inches(3.6), Inches(11.5), Inches(1.6), [
     f"{best_name}: NDCG@10 {best['ndcg@10']:.3f}, {best['ndcg@10']/pop['ndcg@10']:.1f}× the popularity baseline",
-    "Code, dashboard and report: [GitHub URL]"], 20, color=PALE)
+    "Code and dashboard: github.com/taufikanr/kd44103-video-game-recommender"], 20, color=PALE)
 notes(s, "All", "Q&A: see report/QA_prep.md. Everyone should be able to explain ALS, the split, NDCG and the 5-core filter.")
 
 prs.save(OUT)
