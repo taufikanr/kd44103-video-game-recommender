@@ -1,0 +1,164 @@
+---
+title: "Video Game Recommender: End-to-End Big Data Pipeline"
+subtitle: "KD44103 Big Data Analytics · Group Assignment, Topic C · [GroupName]"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    self_contained: true
+    toc: true
+    toc_float: true
+    theme: flatly
+    df_print: kable
+---
+
+<!-- AI-assisted (Claude Code, Anthropic), 2026-12-06 -->
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, out.width = "100%")
+library(jsonlite); library(dplyr); library(knitr)
+root <- normalizePath(file.path(knitr::opts_knit$get("output.dir") %||% ".", ".."))
+if (!dir.exists(file.path(root, "outputs"))) root <- normalizePath("..")
+tab <- function(f) file.path(root, "outputs", "tables", f)
+fig <- function(f) file.path(root, "outputs", "figures", f)
+st   <- fromJSON(tab("ingest_stats.json"))
+ms   <- fromJSON(tab("model_summary.json"))
+comp <- read.csv(tab("model_comparison.csv"), check.names = FALSE)
+txt  <- fromJSON(tab("text_sentiment_summary.json"))
+rp   <- read.csv(tab("rating_prediction.csv"))
+f0 <- function(x) format(round(x), big.mark = ",")
+best <- comp[which.max(comp$`ndcg@10`), ]
+pop  <- comp[comp$model == "Popularity", ]
+```
+
+```{css}
+.kpi {display:flex; gap:14px; flex-wrap:wrap; margin:10px 0 24px}
+.kpi div {flex:1; min-width:150px; border:1px solid #e6e6e6; border-radius:8px; padding:12px 14px}
+.kpi b {display:block; font-size:26px; color:#191919}
+.kpi span {color:#666; font-size:13px}
+```
+
+## At a glance
+
+<div class="kpi">
+<div><b>`r sprintf("%.1fM", st$raw_reviews / 1e6)`</b><span>raw JSON reviews ingested by Spark</span></div>
+<div><b>`r f0(st$kcore_ratings)`</b><span>ratings in the 5-core training set</span></div>
+<div><b>`r f0(st$kcore_users)` × `r f0(st$kcore_items)`</b><span>users × items in the rating matrix</span></div>
+<div><b>`r sprintf("%.3f%%", st$kcore_density_pct)`</b><span>matrix density (filled cells)</span></div>
+<div><b>`r sprintf("%.3f", best[["ndcg@10"]])`</b><span>best NDCG@10 (`r best$model`), `r sprintf("%.1fx", best[["ndcg@10"]] / pop[["ndcg@10"]])` the popularity baseline</span></div>
+</div>
+
+**Pipeline.** Raw JSON Lines (semi-structured) → Spark DataFrames with explicit schemas → Parquet + SQLite star schema (structured) → SQL analysis and R/ggplot2 EDA → tidytext sentiment and TF-IDF on review text (unstructured) → Spark MLlib ALS and baselines → this dashboard.
+
+## 1. Data and pipeline
+
+```{r}
+include_graphics(fig("fig01_pipeline_funnel.png"))
+```
+
+Spark read `r f0(st$raw_reviews)` reviews in about `r round(st$runtime_sec)` seconds on a laptop, removed `r f0(st$duplicates_removed)` duplicate user-product reviews, and filtered to the 5-core set in `r st$kcore_rounds` iterations. The 5-core numbers match the dataset authors' published benchmark split, which confirms the cleaning logic.
+
+```{r}
+read.csv(tab("sql_store_overview.csv")) |> rename(Table = tbl, Rows = n_rows) |>
+  mutate(Rows = f0(Rows)) |> kable(caption = "SQLite store contents")
+```
+
+## 2. Exploratory analysis
+
+```{r}
+include_graphics(fig("fig02_monthly_trend.png"))
+```
+
+```{r}
+include_graphics(fig("fig03_long_tail.png"))
+```
+
+```{r}
+lt <- read.csv(tab("sql_long_tail.csv"))
+```
+The top `r lt$top_pct_items[1]`% of items collect `r lt$pct_of_ratings[1]`% of ratings and the top `r lt$top_pct_items[4]`% collect `r lt$pct_of_ratings[4]`%. A recommender that only follows popularity would never show most of the catalogue.
+
+```{r}
+include_graphics(fig("fig04_rating_distribution.png"))
+```
+
+```{r}
+include_graphics(fig("fig05_platforms.png"))
+```
+
+```{r}
+include_graphics(fig("fig06_user_activity.png"))
+```
+
+## 3. Review text (unstructured)
+
+```{r}
+include_graphics(fig("fig07_sentiment_vs_rating.png"))
+```
+
+Lexicon sentiment and stars agree (Spearman ρ = `r sprintf("%.2f", txt$spearman_rho)`) but `r sprintf("%.0f%%", 100*txt$pct_1star_positive_text)` of 1-star reviews read positive. Possible reasons, which we did not test: the complaint is about delivery or a defect rather than the game, sarcasm, or praise of an older version before criticising this one.
+
+```{r}
+include_graphics(fig("fig08_tfidf_words.png"))
+```
+
+## 4. Recommendation models
+
+```{r}
+include_graphics(fig("fig09_model_comparison.png"))
+```
+
+```{r}
+comp |>
+  transmute(Model = model,
+            `Precision@10` = sprintf("%.4f", `precision@10`),
+            `Recall@10` = sprintf("%.4f", `recall@10`),
+            `NDCG@10` = sprintf("%.4f", `ndcg@10`),
+            `HitRate@10` = sprintf("%.3f", `hit@10`),
+            `Coverage@10` = sprintf("%.3f", `coverage@10`),
+            `Train (s)` = sprintf("%.0f", fit_sec)) |>
+  arrange(desc(`NDCG@10`)) |>
+  kable(caption = sprintf("Test-set ranking metrics, %s users", f0(ms$eval_users)))
+```
+
+```{r}
+include_graphics(fig("fig10_recall_at_k.png"))
+```
+
+```{r}
+include_graphics(fig("fig11_als_tuning.png"))
+```
+
+```{r}
+include_graphics(fig("fig12_user_segments.png"))
+```
+
+```{r}
+include_graphics(fig("fig13_item_latent_space.png"))
+```
+
+```{r}
+include_graphics(fig("fig14_rating_prediction.png"))
+```
+
+```{r}
+rp |> transmute(Model = model, RMSE = sprintf("%.3f", rmse), MAE = sprintf("%.3f", mae)) |>
+  kable(caption = "Rating prediction error on test ratings")
+```
+
+## 5. Example recommendations
+
+```{r results='asis'}
+demo <- fromJSON(tab("demo_recommendations.json"), simplifyVector = FALSE)
+for (d in demo) {
+  cat(sprintf("**User %d.** Rated before: %s.\n\n", d$user_idx,
+              paste(head(unlist(d$history), 5), collapse = "; ")))
+  cat("Top-10 from the hybrid model:\n\n")
+  hits <- unlist(d$hits)
+  for (t in unlist(d$recommended)) cat(sprintf("- %s%s\n", t, ifelse(t %in% hits, " **(bought later)**", "")))
+  cat("\n")
+}
+```
+
+## 6. Reproducibility
+
+Every number on this page is read from `outputs/tables/`, written by the pipeline (`./run_pipeline.sh`). Metric code was cross-checked against Spark MLlib's `RankingEvaluator` for the implicit ALS model: precision@10 `r sprintf("%.4f", ms$spark_ranking_evaluator_check$precisionAtK)`, NDCG@10 `r sprintf("%.4f", ms$spark_ranking_evaluator_check$ndcgAtK)`.

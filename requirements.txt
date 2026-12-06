@@ -1,0 +1,6 @@
+# Python 3.10-3.13 (PySpark 4.x does not support 3.14 workers yet)
+pyspark==4.3.0
+pandas>=2.2,<3
+pyarrow
+numpy
+scipy

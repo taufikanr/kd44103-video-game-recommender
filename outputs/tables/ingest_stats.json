@@ -1,0 +1,19 @@
+{
+  "raw_reviews": 4624615,
+  "corrupt_review_lines": 0,
+  "valid_reviews": 4624615,
+  "dedup_reviews": 4555500,
+  "duplicates_removed": 69115,
+  "raw_users": 2766656,
+  "raw_items": 137249,
+  "raw_density_pct": 0.0011996973480987133,
+  "raw_items_meta": 137269,
+  "clean_items_meta": 137269,
+  "kcore_rounds": 13,
+  "kcore_ratings": 814586,
+  "kcore_users": 94762,
+  "kcore_items": 25612,
+  "kcore_density_pct": 0.03356288079423735,
+  "text_sample_rows": 100000,
+  "runtime_sec": 77.8
+}

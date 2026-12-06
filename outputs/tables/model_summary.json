@@ -1,0 +1,49 @@
+{
+  "split": {
+    "train": 656373,
+    "test": 158213,
+    "train_inner": 523116,
+    "validation": 133257,
+    "test_items_unseen_in_train": 52
+  },
+  "best_explicit": {
+    "rank": 64,
+    "regParam": 0.3
+  },
+  "best_implicit": {
+    "rank": 128,
+    "alpha": 10.0,
+    "regParam": 0.1
+  },
+  "best_hybrid_weight_als": 0.9,
+  "eval_users": 10000,
+  "als_implicit_all_test_users": {
+    "precision@5": 0.014655663662651346,
+    "recall@5": 0.05175461145658774,
+    "ndcg@5": 0.03735744291964734,
+    "hit@5": 0.0704923914649332,
+    "precision@10": 0.011381144340559616,
+    "recall@10": 0.07818111111968358,
+    "ndcg@10": 0.046587961801055296,
+    "hit@10": 0.1065300436883983,
+    "precision@20": 0.008482303032859805,
+    "recall@20": 0.11372415029703939,
+    "ndcg@20": 0.056494248961775115,
+    "hit@20": 0.15340537346193622,
+    "precision@50": 0.005425592537091735,
+    "recall@50": 0.1767618939610708,
+    "ndcg@50": 0.07043437503166512,
+    "hit@50": 0.23411283003735675,
+    "coverage@5": 0.12939247227861939,
+    "coverage@10": 0.16558644385444324,
+    "coverage@20": 0.2170466968608465,
+    "coverage@50": 0.30805872247384036,
+    "n_users": 94762
+  },
+  "spark_ranking_evaluator_check": {
+    "precisionAtK": 0.011479999999999997,
+    "recallAtK": 0.07854335608835605,
+    "ndcgAtK": 0.04683150851710643
+  },
+  "runtime_sec": 593.2
+}

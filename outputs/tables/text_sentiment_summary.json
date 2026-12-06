@@ -1,0 +1,7 @@
+{
+  "spearman_rho": 0.5888,
+  "pct_5star_negative_text": 0.0303,
+  "pct_1star_positive_text": 0.2228,
+  "n_reviews": 100000,
+  "n_tokens": 8077640
+}
