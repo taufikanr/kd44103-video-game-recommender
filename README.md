@@ -2,7 +2,7 @@
 
 KD44103 Big Data Analytics, Group Assignment, **Topic C: E-Commerce Recommendation System**
 Repository: <https://github.com/taufikanr/kd44103-video-game-recommender>
-Group: [GroupName] · Members: [Name 1 (BI23110256)], [Name 2 (matric)], [Name 3 (matric)], [Name 4 (matric)]
+Group: Group 3 · Members: Muhammad Taufik bin Anuar, Abdullah Azam bin Ishak, Muhammad Irfan Shah bin Muhammad Maran, Tanusha a/p Suresh
 
 We build a product recommender for Amazon's Video Games category from 4.6 million raw reviews. Spark ingests the semi-structured JSON, cleans it and builds a 5-core rating matrix; SQLite stores the structured result; R does SQL analysis, EDA and text mining of the review text; Spark MLlib trains ALS (explicit and implicit), a TF-IDF content model and a hybrid, and compares them with ranking metrics against popularity and random baselines.
 

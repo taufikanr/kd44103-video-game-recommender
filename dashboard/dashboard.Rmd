@@ -1,6 +1,6 @@
 ---
 title: "Video Game Recommender: End-to-End Big Data Pipeline"
-subtitle: "KD44103 Big Data Analytics · Group Assignment, Topic C · [GroupName]"
+subtitle: "KD44103 Big Data Analytics · Group Assignment, Topic C · Group 3"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
 output:
   html_document:
